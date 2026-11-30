@@ -1214,3 +1214,12 @@ a { color: inherit; text-decoration: none; }
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 @keyframes spinpix { to { transform: rotate(360deg); } }
+
+/* ===== ajustes ===== */
+/* The scroll hint was absolutely positioned 20px below the hero content and
+   covered the bottom of the CTA buttons; keep it in the flow below them. */
+.home-hero-inner .hero-scroll {
+  position: static;
+  transform: none;
+  margin-top: 40px;
+}
