@@ -1,6 +1,6 @@
 # SPEC 05 — Integración de Supabase en Next.js
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 04
 > **Fecha:** 2026-11-30
 > **Objetivo:** Conectar la app con Supabase mediante clientes de servidor y de navegador preparados para sesiones con cookies, un proxy que refresca la sesión y un script que comprueba la conexión, sin tablas ni cambios visibles.
@@ -113,23 +113,23 @@ Archivos modificados:
 
 ## Criterios de aceptación
 
-- [ ] `npm run lint`, `npx next typegen && npx tsc --noEmit` y `npm run build` terminan sin errores, también sin variables de entorno.
-- [ ] El check `ci` del pull request pasa.
-- [ ] Sin variables de entorno, todas las rutas responden igual que al final de la SPEC 04.
-- [ ] Con las variables rellenas, todas las rutas responden igual que al final de la SPEC 04.
-- [ ] Con las variables rellenas, una petición sin cookies `sb-` no recibe ninguna cabecera `Set-Cookie`.
-- [ ] Sin variables, el log del servidor muestra una línea `[supabase]` con el nombre de la variable que falta y ningún valor secreto.
-- [ ] `package.json` incluye `@supabase/supabase-js`, `@supabase/ssr` y `server-only` en `dependencies`.
-- [ ] `lib/supabase/servidor.ts` importa `server-only`.
-- [ ] Ningún módulo de `lib/supabase/` crea un cliente al cargarse: los clientes solo se crean dentro de sus funciones.
-- [ ] `proxy.ts` existe en la raíz, exporta `proxy` y no hay ningún `middleware.ts`.
-- [ ] Con las variables rellenas en `.env.local`, `npm run supabase:check` imprime `[supabase] OK` y sale con código 0.
-- [ ] Con `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` vacía, `npm run supabase:check` imprime `[supabase] ERROR` con el nombre de la variable y sale con código 1.
-- [ ] Con una clave inventada, `npm run supabase:check` imprime `[supabase] ERROR` con el código HTTP y sale con código 1.
-- [ ] Ninguna salida del script contiene el valor de una clave.
-- [ ] `grep -r SUPABASE_SECRET_KEY .next/static` no devuelve nada.
-- [ ] `.env.template` está en git con `NEXT_PUBLIC_SUPABASE_URL` rellena y las dos claves vacías; `git check-ignore .env.local` lo marca como ignorado.
-- [ ] `CLAUDE.md` tiene la sección «Supabase» y la regla de variables recoge la excepción.
+- [x] `npm run lint`, `npx next typegen && npx tsc --noEmit` y `npm run build` terminan sin errores, también sin variables de entorno.
+- [x] El check `ci` del pull request pasa.
+- [x] Sin variables de entorno, todas las rutas responden igual que al final de la SPEC 04.
+- [x] Con las variables rellenas, todas las rutas responden igual que al final de la SPEC 04.
+- [x] Con las variables rellenas, una petición sin cookies `sb-` no recibe ninguna cabecera `Set-Cookie`.
+- [x] Sin variables, el log del servidor muestra una línea `[supabase]` con el nombre de la variable que falta y ningún valor secreto.
+- [x] `package.json` incluye `@supabase/supabase-js`, `@supabase/ssr` y `server-only` en `dependencies`.
+- [x] `lib/supabase/servidor.ts` importa `server-only`.
+- [x] Ningún módulo de `lib/supabase/` crea un cliente al cargarse: los clientes solo se crean dentro de sus funciones.
+- [x] `proxy.ts` existe en la raíz, exporta `proxy` y no hay ningún `middleware.ts`.
+- [x] Con las variables rellenas en `.env.local`, `npm run supabase:check` imprime `[supabase] OK` y sale con código 0.
+- [x] Con `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` vacía, `npm run supabase:check` imprime `[supabase] ERROR` con el nombre de la variable y sale con código 1.
+- [x] Con una clave inventada, `npm run supabase:check` imprime `[supabase] ERROR` con el código HTTP y sale con código 1.
+- [x] Ninguna salida del script contiene el valor de una clave.
+- [x] `grep -r SUPABASE_SECRET_KEY .next/static` no devuelve nada.
+- [x] `.env.template` está en git con `NEXT_PUBLIC_SUPABASE_URL` rellena y las dos claves vacías; `git check-ignore .env.local` lo marca como ignorado.
+- [x] `CLAUDE.md` tiene la sección «Supabase» y la regla de variables recoge la excepción.
 
 ## Decisiones
 
