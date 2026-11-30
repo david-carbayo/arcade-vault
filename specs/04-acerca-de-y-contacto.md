@@ -105,7 +105,7 @@ Archivos nuevos:
 ## Criterios de aceptación
 
 - [x] `npm run lint`, `npx next typegen && npx tsc --noEmit` y `npm run build` terminan sin errores, también sin variables de entorno.
-- [ ] El check `ci` del pull request pasa.
+- [x] El check `ci` del pull request pasa.
 - [x] `/acerca-de` responde 200 en `npm run dev`, y el resto de rutas siguen respondiendo como al final de la SPEC 02.
 - [x] A 1440 px, `/acerca-de` coincide con la pantalla «Acerca de» de `arcade-vault-standalone.html` en orden de secciones, textos y medidas, salvo los estados de error y envío, que la plantilla no tiene.
 - [x] La barra muestra «Inicio», «Biblioteca», «Salón de la Fama» y «Acerca de», en escritorio y menú móvil; «Acerca de» está activo solo en `/acerca-de`.
