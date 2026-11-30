@@ -4,12 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-type Seccion = "inicio" | "biblioteca" | "salon" | "acceso" | null;
+type Seccion = "inicio" | "biblioteca" | "salon" | "acerca" | "acceso" | null;
 
 function seccionActiva(ruta: string): Seccion {
   if (ruta === "/") return "inicio";
   if (ruta === "/juegos" || ruta.startsWith("/juegos/")) return "biblioteca";
   if (ruta === "/salon-de-la-fama") return "salon";
+  if (ruta === "/acerca-de") return "acerca";
   if (ruta === "/acceso") return "acceso";
   return null;
 }
@@ -38,6 +39,9 @@ export default function BarraNavegacion() {
           </Link>
           <Link href="/salon-de-la-fama" className={claseActiva("salon")}>
             Salón de la Fama
+          </Link>
+          <Link href="/acerca-de" className={claseActiva("acerca")}>
+            Acerca de
           </Link>
         </div>
         <div className="spacer"></div>
@@ -75,6 +79,9 @@ export default function BarraNavegacion() {
         </Link>
         <Link href="/salon-de-la-fama" className={claseActiva("salon")} onClick={cerrar}>
           Salón de la Fama
+        </Link>
+        <Link href="/acerca-de" className={claseActiva("acerca")} onClick={cerrar}>
+          Acerca de
         </Link>
         <Link href="/acceso" className={claseActiva("acceso")} onClick={cerrar}>
           Iniciar Sesión
