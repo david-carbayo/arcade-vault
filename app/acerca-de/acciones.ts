@@ -1,5 +1,7 @@
 "use server";
 
+import { Resend } from "resend";
+
 export type EstadoContacto =
   | { estado: "inicial" }
   | { estado: "enviado"; nombre: string }
@@ -40,6 +42,36 @@ export async function enviarContacto(
     return error("El mensaje debe tener entre 10 y 2000 caracteres.");
   }
 
-  // Step 4 sends the email with Resend here.
+  const fallo = error("No se pudo enviar el mensaje. Inténtalo de nuevo en unos minutos.");
+
+  // Read the variables and create the client here, not when the module loads,
+  // so the build and CI work without a key.
+  const clave = process.env.RESEND_API_KEY;
+  const destino = process.env.CONTACTO_DESTINO;
+  const faltan = [!clave && "RESEND_API_KEY", !destino && "CONTACTO_DESTINO"].filter(Boolean);
+  if (!clave || !destino) {
+    console.error(`[contacto] Falta la variable de entorno: ${faltan.join(", ")}`);
+    return fallo;
+  }
+
+  try {
+    const resend = new Resend(clave);
+    const { error: errorResend } = await resend.emails.send({
+      from: "Arcade Vault <onboarding@resend.dev>",
+      to: destino,
+      replyTo: valores.correo,
+      subject: `Arcade Vault · Contacto de ${valores.nombre}`,
+      text: `Nombre: ${valores.nombre}\nCorreo: ${valores.correo}\nMensaje: ${valores.mensaje}`,
+    });
+    if (errorResend) {
+      // The error object carries the name and message from Resend, never the key.
+      console.error("[contacto] Resend rechazó el envío:", errorResend.name, errorResend.message);
+      return fallo;
+    }
+  } catch (e) {
+    console.error("[contacto] Error al llamar a Resend:", e instanceof Error ? e.message : e);
+    return fallo;
+  }
+
   return { estado: "enviado", nombre: valores.nombre };
 }
