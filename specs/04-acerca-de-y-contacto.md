@@ -1,6 +1,6 @@
 # SPEC 04 — Página «Acerca de» con formulario de contacto por Resend
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01, SPEC 02
 > **Fecha:** 2026-11-30
 > **Objetivo:** Crear `/acerca-de` a partir de `references/templates/home-about/about.jsx`, con un formulario de contacto que envía el mensaje por correo con Resend.
@@ -104,22 +104,22 @@ Archivos nuevos:
 
 ## Criterios de aceptación
 
-- [ ] `npm run lint`, `npx next typegen && npx tsc --noEmit` y `npm run build` terminan sin errores, también sin variables de entorno.
+- [x] `npm run lint`, `npx next typegen && npx tsc --noEmit` y `npm run build` terminan sin errores, también sin variables de entorno.
 - [ ] El check `ci` del pull request pasa.
-- [ ] `/acerca-de` responde 200 en `npm run dev`, y el resto de rutas siguen respondiendo como al final de la SPEC 02.
-- [ ] A 1440 px, `/acerca-de` coincide con la pantalla «Acerca de» de `arcade-vault-standalone.html` en orden de secciones, textos y medidas, salvo los estados de error y envío, que la plantilla no tiene.
-- [ ] La barra muestra «Inicio», «Biblioteca», «Salón de la Fama» y «Acerca de», en escritorio y menú móvil; «Acerca de» está activo solo en `/acerca-de`.
-- [ ] Tras bajar hasta el final de `/acerca-de`, ninguna sección `.reveal` queda invisible.
-- [ ] Enviar con un campo vacío no llama al servidor y hace vibrar el formulario.
-- [ ] Un mensaje de menos de 10 caracteres, enviado saltándose la validación del navegador, muestra la terminal de error y conserva lo escrito.
-- [ ] Con `RESEND_API_KEY` vacía, un envío válido muestra la terminal de error y el log del servidor indica que falta la variable, sin mostrar valores secretos.
-- [ ] Con las variables rellenas, un envío válido muestra la terminal de éxito con el nombre en mayúsculas y el correo llega a `CONTACTO_DESTINO` con `replyTo` del visitante.
-- [ ] Un envío con el campo trampa `web` relleno muestra éxito y no envía correo.
-- [ ] Mientras se envía, el botón muestra «ENVIANDO…» y está desactivado.
-- [ ] «ENVIAR OTRO MENSAJE» vuelve al formulario vacío.
-- [ ] La clave de Resend no aparece en ningún archivo del cliente: `grep -r RESEND_API_KEY .next/static` no devuelve nada.
-- [ ] `globals.css` no contiene los bloques `GAMEPAD` ni `Theme variants`.
-- [ ] `git check-ignore .env.local` lo marca como ignorado; `.env.template` está en git y sus variables no tienen valor.
+- [x] `/acerca-de` responde 200 en `npm run dev`, y el resto de rutas siguen respondiendo como al final de la SPEC 02.
+- [x] A 1440 px, `/acerca-de` coincide con la pantalla «Acerca de» de `arcade-vault-standalone.html` en orden de secciones, textos y medidas, salvo los estados de error y envío, que la plantilla no tiene.
+- [x] La barra muestra «Inicio», «Biblioteca», «Salón de la Fama» y «Acerca de», en escritorio y menú móvil; «Acerca de» está activo solo en `/acerca-de`.
+- [x] Tras bajar hasta el final de `/acerca-de`, ninguna sección `.reveal` queda invisible.
+- [x] Enviar con un campo vacío no llama al servidor y hace vibrar el formulario.
+- [x] Un mensaje de menos de 10 caracteres, enviado saltándose la validación del navegador, muestra la terminal de error y conserva lo escrito.
+- [x] Con `RESEND_API_KEY` vacía, un envío válido muestra la terminal de error y el log del servidor indica que falta la variable, sin mostrar valores secretos.
+- [x] Con las variables rellenas, un envío válido muestra la terminal de éxito con el nombre en mayúsculas y el correo llega a `CONTACTO_DESTINO` con `replyTo` del visitante.
+- [x] Un envío con el campo trampa `web` relleno muestra éxito y no envía correo.
+- [x] Mientras se envía, el botón muestra «ENVIANDO…» y está desactivado.
+- [x] «ENVIAR OTRO MENSAJE» vuelve al formulario vacío.
+- [x] La clave de Resend no aparece en ningún archivo del cliente: `grep -r RESEND_API_KEY .next/static` no devuelve nada.
+- [x] `globals.css` no contiene los bloques `GAMEPAD` ni `Theme variants`.
+- [x] `git check-ignore .env.local` lo marca como ignorado; `.env.template` está en git y sus variables no tienen valor.
 
 ## Decisiones
 
