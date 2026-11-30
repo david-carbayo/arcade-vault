@@ -1303,3 +1303,8 @@ a { color: inherit; text-decoration: none; }
 
 /* misc */
 .divider { height: 1px; background: var(--line); margin: 8px 0; }
+
+/* ===== CONTACT ERROR (SPEC 04) ===== */
+/* The template only has the green success terminal; this is its red twin. */
+.terminal-error { border-color: var(--magenta); box-shadow: 0 0 22px rgba(255,0,110,0.25); }
+.terminal-error .term-body .success { color: var(--magenta); text-shadow: 0 0 6px rgba(255,0,110,0.45); }

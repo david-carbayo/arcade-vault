@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import FormularioContacto from "@/componentes/FormularioContacto";
 import IconoDestacado, { type TipoDestacado } from "@/componentes/IconoDestacado";
 import Revelar from "@/componentes/Revelar";
 
@@ -70,34 +71,7 @@ export default function AcercaDe() {
             </div>
           </div>
 
-          {/* Visual only for now; the Server Action and its states arrive in step 3. */}
-          <form className="contact-form">
-            <div className="field">
-              <label htmlFor="contacto-nombre">NOMBRE</label>
-              <input id="contacto-nombre" name="nombre" placeholder="px_kai" />
-            </div>
-            <div className="field">
-              <label htmlFor="contacto-correo">CORREO ELECTRÓNICO</label>
-              <input
-                id="contacto-correo"
-                name="correo"
-                type="email"
-                placeholder="jugador@vault.gg"
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="contacto-mensaje">MENSAJE</label>
-              <textarea
-                id="contacto-mensaje"
-                name="mensaje"
-                rows={5}
-                placeholder="Cuéntanos qué tienes en mente…"
-              ></textarea>
-            </div>
-            <button className="btn xl press" type="submit" style={{ width: "100%" }}>
-              ▶  ENVIAR MENSAJE
-            </button>
-          </form>
+          <FormularioContacto />
         </div>
       </section>
 
