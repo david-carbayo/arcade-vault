@@ -153,6 +153,7 @@ export default function JuegoAsteroids() {
           <span>CARGA · 1MB</span>
         </div>
       </div>
+      <p className="aviso-teclado">ASTEROIDS SE JUEGA CON TECLADO</p>
     </div>
   );
 }
