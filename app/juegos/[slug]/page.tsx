@@ -7,7 +7,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/juegos/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  return { title: esSlugDeEjemplo(slug) ? "BLOQUE BUSTER" : "Pantalla no encontrada" };
+  return { title: esSlugDeEjemplo(slug) ? datosDeFicha(slug).titulo : "Pantalla no encontrada" };
 }
 
 // Unknown slugs wait for the full render, so notFound() can still send a 404 status.
@@ -17,6 +17,41 @@ export const instant = false;
 
 export function generateStaticParams() {
   return SLUGS_DE_EJEMPLO.map((slug) => ({ slug }));
+}
+
+type DatosFicha = {
+  titulo: string;
+  portada: string;
+  claseTitulo: string;
+  etiquetas: string[];
+  descripcion: string;
+  controles?: string;
+};
+
+// Every sample slug still shows BLOQUE BUSTER, except ASTEROIDS (SPEC 06), the first real game.
+const FICHA_POR_DEFECTO: DatosFicha = {
+  titulo: "BLOQUE BUSTER",
+  portada: "cover-bricks",
+  claseTitulo: "neon-cyan",
+  etiquetas: ["ARCADE", "1 JUGADOR", "TECLADO / TÁCTIL", "RETRO 1985"],
+  descripcion:
+    "Pilota una nave-paleta y rebota un núcleo de plasma para pulverizar muros de bloques cromáticos. Cada nivel reorganiza la grilla en patrones imposibles. ¿Hasta dónde llegará tu racha?",
+};
+
+const FICHAS: Record<string, DatosFicha> = {
+  asteroids: {
+    titulo: "ASTEROIDS",
+    portada: "cover-asteroids",
+    claseTitulo: "neon-magenta",
+    etiquetas: ["SHOOTER", "1 JUGADOR", "TECLADO", "RETRO 1979"],
+    descripcion:
+      "Pilota una nave vectorial en un campo de asteroides sin bordes: lo que sale por un lado vuelve por el otro. Los grandes se parten en medianos y los medianos en pequeños. Vacía la pantalla para subir de nivel y atrapa el triple disparo.",
+    controles: "CONTROLES: ← → ROTAR · ↑ PROPULSAR · ESPACIO DISPARAR · P / ESC PAUSA",
+  },
+};
+
+function datosDeFicha(slug: string): DatosFicha {
+  return FICHAS[slug] ?? FICHA_POR_DEFECTO;
 }
 
 const PUNTUACIONES = [
@@ -37,26 +72,27 @@ const CLASE_PODIO = [" top1", " top2", " top3"];
 export default async function DetalleJuego({ params }: PageProps<"/juegos/[slug]">) {
   const { slug } = await params;
   if (!esSlugDeEjemplo(slug)) notFound();
+  const ficha = datosDeFicha(slug);
 
   return (
     <div className="av-detail fade-in">
       <div>
         <div className="detail-cover">
-          <div className="cover-bg cover-bricks"></div>
+          <div className={`cover-bg ${ficha.portada}`}></div>
         </div>
         <div style={{ marginTop: 20 }} className="detail-info">
           <div className="detail-tags">
-            <span>ARCADE</span>
-            <span>1 JUGADOR</span>
-            <span>TECLADO / TÁCTIL</span>
-            <span>RETRO 1985</span>
+            {ficha.etiquetas.map((e) => (
+              <span key={e}>{e}</span>
+            ))}
           </div>
-          <h2 className="neon-cyan">BLOQUE BUSTER</h2>
-          <p>
-            Pilota una nave-paleta y rebota un núcleo de plasma para pulverizar muros de bloques
-            cromáticos. Cada nivel reorganiza la grilla en patrones imposibles. ¿Hasta dónde llegará
-            tu racha?
-          </p>
+          <h2 className={ficha.claseTitulo}>{ficha.titulo}</h2>
+          <p>{ficha.descripcion}</p>
+          {ficha.controles && (
+            <p style={{ color: "var(--cyan)", fontSize: 12, letterSpacing: "0.08em" }}>
+              {ficha.controles}
+            </p>
+          )}
           <div className="stat-strip">
             <div>
               <div className="l">Partidas</div>
