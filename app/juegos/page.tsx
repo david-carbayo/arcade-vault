@@ -104,6 +104,15 @@ export default function Biblioteca() {
           color="cyan"
           mejor={24}
         />
+        <TarjetaJuego
+          slug="asteroids"
+          titulo="ASTEROIDS"
+          descripcion="Rompe asteroides con tu nave vectorial."
+          categoria="SHOOTER"
+          portada="cover-asteroids"
+          color="magenta"
+          mejor={0}
+        />
       </div>
     </div>
   );

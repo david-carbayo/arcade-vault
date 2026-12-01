@@ -7,6 +7,7 @@ export const SLUGS_DE_EJEMPLO = [
   "rocas",
   "ranaria",
   "duelo-pixel",
+  "asteroids",
 ] as const;
 
 export function esSlugDeEjemplo(slug: string): boolean {
