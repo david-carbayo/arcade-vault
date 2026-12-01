@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { esSlugDeEjemplo, SLUGS_DE_EJEMPLO } from "@/componentes/slugs";
+import JuegoAsteroids from "@/juegos/asteroids/JuegoAsteroids";
 
 // Unknown slugs wait for the full render, so notFound() can still send a 404 status.
 // That means params is awaited outside <Suspense>, so this route is allowed to block.
@@ -16,12 +17,16 @@ export async function generateMetadata({
   params,
 }: PageProps<"/juegos/[slug]/jugar">): Promise<Metadata> {
   const { slug } = await params;
-  return { title: esSlugDeEjemplo(slug) ? "Jugando BLOQUE BUSTER" : "Pantalla no encontrada" };
+  if (!esSlugDeEjemplo(slug)) return { title: "Pantalla no encontrada" };
+  return { title: slug === "asteroids" ? "Jugando ASTEROIDS" : "Jugando BLOQUE BUSTER" };
 }
 
 export default async function Reproductor({ params }: PageProps<"/juegos/[slug]/jugar">) {
   const { slug } = await params;
   if (!esSlugDeEjemplo(slug)) notFound();
+
+  // Each real game has its own component in juegos/<slug>/; the other slugs keep the mock-up.
+  if (slug === "asteroids") return <JuegoAsteroids />;
 
   return (
     <div className="av-player fade-in">
