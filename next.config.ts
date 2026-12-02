@@ -19,14 +19,23 @@ const legacyGameIds: Record<string, string> = {
 
 const legacyRedirects = [
   ...Object.entries(legacyGameIds).flatMap(([oldId, newId]) => [
-    { source: `/juegos/${oldId}/jugar`, destination: `/games/${newId}/play`, permanent: true },
-    { source: `/juegos/${oldId}`, destination: `/games/${newId}`, permanent: true },
+    {
+      source: `/juegos/${oldId}/jugar`,
+      destination: `/games/${newId}/play`,
+      permanent: true,
+    },
+    {
+      source: `/juegos/${oldId}`,
+      destination: `/games/${newId}`,
+      permanent: true,
+    },
   ]),
   { source: '/juegos/:path*', destination: '/games', permanent: true },
 ];
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ['192.168.50.34'],
+  // LAN addresses allowed to load the dev server (HMR websocket included).
+  allowedDevOrigins: ['192.168.50.34', '192.168.0.151'],
   headers: async () => [{ source: '/(.*)', headers: securityHeaders }],
   redirects: async () => legacyRedirects,
 };

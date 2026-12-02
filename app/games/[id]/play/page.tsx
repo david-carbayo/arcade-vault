@@ -14,7 +14,6 @@ export default function GamePlayer({
 
   const [score, setScore] = useState(0);
   const [lives] = useState(3);
-  const [level, setLevel] = useState(1);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [name, setName] = useState('INVITADO');
@@ -29,13 +28,11 @@ export default function GamePlayer({
     return () => clearInterval(t);
   }, [over, paused]);
 
-  useEffect(() => {
-    if (score > 0 && score % 2500 < 100) setLevel((l) => l + 1);
-  }, [score]);
+  // Demo player: the level goes up every 2,500 points.
+  const level = 1 + Math.floor(score / 2500);
 
   function restart() {
     setScore(0);
-    setLevel(1);
     setPaused(false);
     setOver(false);
     setSaved(false);

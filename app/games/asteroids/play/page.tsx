@@ -2,8 +2,9 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { useUser } from '@/app/context/UserContext';
+import { useStoredValue } from '@/lib/useStoredValue';
 import { createClient } from '@/lib/supabase/client';
 import MobileGamepad from '@/components/MobileGamepad';
 
@@ -18,11 +19,6 @@ const SKIN_OPTIONS = [
   { key: 'neon', label: 'Neon' },
 ];
 
-function getSavedSkin() {
-  if (typeof window === 'undefined') return 'classic';
-  return localStorage.getItem('asteroids-skin') ?? 'classic';
-}
-
 export default function AsteroidsPlay() {
   const { user, username } = useUser();
 
@@ -34,19 +30,13 @@ export default function AsteroidsPlay() {
   const levelEl = useRef<HTMLSpanElement>(null);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
-  const [name, setName] = useState('INVITADO');
+  const [nameInput, setName] = useState<string | null>(null);
+  const [storedName, setStoredName] = useStoredValue('av_player_name', '');
+  const name = nameInput ?? username ?? (storedName || 'INVITADO');
+  const [finalScore, setFinalScore] = useState(0);
   const [saved, setSaved] = useState(false);
   const [gameKey, setGameKey] = useState(0);
-  const [skinKey, setSkinKey] = useState('classic');
-
-  useEffect(() => {
-    setSkinKey(getSavedSkin());
-  }, []);
-
-  function changeSkin(key: string) {
-    setSkinKey(key);
-    localStorage.setItem('asteroids-skin', key);
-  }
+  const [skinKey, changeSkin] = useStoredValue('asteroids-skin', 'classic');
 
   const handleScoreChange = useCallback((s: number) => {
     scoreRef.current = s;
@@ -67,19 +57,14 @@ export default function AsteroidsPlay() {
     scoreRef.current = finalScore;
     if (scoreEl.current)
       scoreEl.current.textContent = finalScore.toLocaleString('es-ES');
+    setFinalScore(finalScore);
     setOver(true);
   }, []);
 
-  useEffect(() => {
-    if (over) {
-      if (username) {
-        setName(username);
-        return;
-      }
-      const saved = localStorage.getItem('av_player_name');
-      if (saved) setName(saved);
-    }
-  }, [over, username]);
+  function endGame() {
+    setFinalScore(scoreRef.current);
+    setOver(true);
+  }
 
   function restart() {
     scoreRef.current = 0;
@@ -91,7 +76,7 @@ export default function AsteroidsPlay() {
     setPaused(false);
     setOver(false);
     setSaved(false);
-    setName(username ?? 'INVITADO');
+    setName(null);
     setGameKey((k) => k + 1);
   }
 
@@ -161,7 +146,7 @@ export default function AsteroidsPlay() {
             <button className="btn yellow" onClick={() => setPaused((p) => !p)}>
               {paused ? 'REANUDAR' : 'PAUSA'}
             </button>
-            <button className="btn magenta" onClick={() => setOver(true)}>
+            <button className="btn magenta" onClick={endGame}>
               FIN
             </button>
             <Link href="/games/asteroids" className="btn ghost">
@@ -228,7 +213,7 @@ export default function AsteroidsPlay() {
             <h2>FIN DEL JUEGO</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
             <div className="final">
-              {scoreRef.current.toLocaleString('es-ES')}
+              {finalScore.toLocaleString('es-ES')}
             </div>
             {!saved ? (
               <div className="input-row">
@@ -243,7 +228,7 @@ export default function AsteroidsPlay() {
                   className="btn yellow"
                   onClick={async () => {
                     setSaved(true);
-                    localStorage.setItem('av_player_name', name);
+                    setStoredName(name);
                     const supabase = createClient();
                     await supabase.from('scores').insert({
                       game_id: 'asteroids',
