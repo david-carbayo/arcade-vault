@@ -12,7 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Design templates kept for reference only, not part of the app.
+    // Design mock-ups and reference prototypes, not app code.
     "references/**",
   ]),
 ]);

@@ -6,63 +6,110 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Arcade Vault is an online platform for playing games and competing for the highest score. So far it is a visual MVP (SPECs 01, 02 and 04) with placeholder content and no data, game logic or accounts: a landing page at `/`, the game gallery at `/juegos`, the detail, player, hall of fame and sign-in screens, and an About page at `/acerca-de` whose contact form is the only server logic (see "Contact form and environment"), plus the Supabase connection with no tables yet (SPEC 05, see "Supabase"). `/juegos/[slug]` and `/juegos/[slug]/jugar` only accept the slugs in `componentes/slugs.ts`; anything else is a 404.
+Arcade Vault — online gaming platform where users play classic arcade games and compete for points on per-game leaderboards. Uses **Spec Driven Design** via the `/spec` and `/spec-impl` skills from `npx skills@latest add Klerith/fernando-skills` (see `skills-lock.json`).
 
-Work follows Spec Driven Development with the `/spec` and `/spec-impl` skills from [Klerith/fernando-skills](https://github.com/Klerith/fernando-skills) (`npx skills@latest add Klerith/fernando-skills`). Write a spec first, then implement from it; follow the practices that repo recommends.
+## Repository
+
+- `origin` — `david-carbayo/arcade-vault` (this repo). `main` is protected: changes go in through a PR, and the `ci` check must pass. No force-pushes.
+- `upstream` — `Klerith/arcade-vault`, the course repo this project is based on. Pull course changes with `git fetch upstream`.
+- `backup/main-anterior` — the previous, independent implementation (specs 01–05, Spanish `/juegos` routes), kept for reference.
+
+## Stack
+
+- **Next.js 16.2.6** with App Router — read `node_modules/next/dist/docs/` before writing Next.js code; APIs differ from training data. Middleware is `proxy.ts` (Next 16 name).
+- **React 19.2.4** — the ESLint config includes the React Compiler rules: no `setState` called synchronously inside effects, no reading `ref.current` during render.
+- **Tailwind CSS v4** (PostCSS plugin via `@tailwindcss/postcss`)
+- **TypeScript**
+- **Supabase** (`@supabase/ssr`, `@supabase/supabase-js`) — auth + scores persistence
+- **Resend** — contact form email delivery
+
+No test runner configured.
 
 ## Commands
 
-```bash
-npm run dev     # dev server (Turbopack), http://localhost:3000
-npm run build   # production build; also type-checks
-npm run start   # serve the production build
-npm run lint    # ESLint (flat config, eslint-config-next core-web-vitals + typescript)
-npx next typegen && npx tsc --noEmit  # type-check only (typegen creates LayoutProps/PageProps)
-```
+- `npm run dev` — dev server on `localhost:3000`. To open it from another device on the LAN, add that origin to `allowedDevOrigins` in `next.config.ts`, or HMR fails.
+- `npm run lint` — ESLint (ignores `references/`).
+- `npm run build` — production build.
+- `npm run format` / `npm run format:check` — Prettier.
 
-There is no test runner set up yet.
+CI (`.github/workflows/ci.yml`, job `ci`) runs `npm ci`, `npm run lint`, `npx next typegen && npx tsc --noEmit` and `npm run build`, with **no** env vars. Code must build without `.env.local`: read secrets inside handlers, never at module load.
 
-## Workflow and CI
+A project hook (`.claude/hooks/format-and-lint.sh`, PostToolUse on Write/Edit) strips trailing whitespace and runs Prettier on edited files.
 
-- `main` is protected: every change goes through a pull request from its own branch, and the `ci` check must pass with the branch up to date. Direct and force pushes to `main` are refused, admins included.
-- `.github/workflows/ci.yml` (job `ci`) runs `npm ci`, `npm run lint`, `npx next typegen && npx tsc --noEmit` and `npm run build` on Node 22. Run the same commands locally before pushing.
+## Environment
 
-## Visual style
+`.env.local` (template: `.env.template`):
 
-The app's look is a dark retro-arcade/neon theme, ported verbatim from `references/templates/styles.css` into `app/globals.css`, followed by the home and About page blocks (`HOME PAGE`, `ACTIVITY`, `PRICING`, `ABOUT PAGE`) from `references/templates/home-about/styles.css` (CSS variables such as `--bg`, `--ink`, `--cyan`, `--magenta`, `--yellow`; perspective grid, scanlines, neon glows and pure-CSS game covers such as `cover-bricks`). Keep the prototype's class names (`av-nav`, `card`, `btn`, `lb-row`…) and build new UI from the existing classes before adding CSS. The only changes from the template are that `--pixel` and `--mono` point at the `next/font` variables, and a short `CONTACT ERROR (SPEC 04)` block at the end for the red error terminal, which the template does not have.
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — public, limited by RLS.
+- `SUPABASE_DB_PASSWORD` — server only.
+- `RESEND_API_KEY` — server only.
+- `CONTACTO_DESTINO` — address that receives the contact form.
 
-Fonts are loaded in `app/layout.tsx` with `next/font/google` (no requests to Google Fonts): Press Start 2P (`--font-press-start`, pixel headings), JetBrains Mono (`--font-jetbrains-mono`, body text) and Courier Prime (`--font-courier-prime`, fallback). The layout mirrors the template's body: `.av-bg`, `.av-noise` and a `#root` wrapper that the CSS relies on for stacking.
+## Skills
 
-Shared components live in `componentes/` with Spanish PascalCase names (`BarraNavegacion.tsx`, `TarjetaJuego.tsx`…), imported as `@/componentes/...`. Routes and UI text are in Spanish.
+Usa siempre `/frontend-design` para diseñar la interfaz de usuario.
 
-`references/templates/` stays as the visual reference: `Arcade Vault.html` with its `.jsx` screens (React from unpkg, so serve the folder over HTTP to view it). `references/templates/home-about/` is the reference for the home page and for the About page (`about.jsx` and the `ABOUT PAGE` CSS block); `arcade-vault-standalone.html` there is a single-file build of the whole prototype. The sections of the home and the About page fade in on scroll through `componentes/Revelar.tsx`, which adds `in` to `.reveal` elements. It is excluded from ESLint and its mixed Spanish/English names should not be copied.
+- **`/spec`**, **`/spec-impl`** — spec-driven flow (from `Klerith/fernando-skills`, in `.agents/skills/`, symlinked into `.claude/skills/`).
+- **`/spec-impl-game`** (skill local en `.agents/skills/spec-impl-game/`) — variante de `/spec-impl` para specs de juegos: sigue el mismo flujo (Fases 1–4) y al terminar la implementación encadena automáticamente `@skin-designer` y luego `@mobile-porter` de forma secuencial.
+- **`/add-game`** (`.claude/skills/add-game/`) — genera el spec de un juego nuevo (componente canvas, play-page, fila en la tabla `games`, modal de leaderboard) a partir de una carpeta de `references/started-games/` o de una descripción. Solo escribe `specs/NN-<slug>-game.md`, no código.
 
-## Contact form and environment
+## Agentes
 
-- `/acerca-de` (`app/acerca-de/page.tsx`) renders `componentes/FormularioContacto.tsx`, a client component that posts to the Server Action `enviarContacto` in `app/acerca-de/acciones.ts` through `useActionState`. The action validates on the server, ignores submissions with the hidden honeypot field `web` filled in, and sends a plain-text email with Resend (`resend` package) from `onboarding@resend.dev` to `CONTACTO_DESTINO`, with `replyTo` set to the visitor.
-- The Resend client is created inside the action, never at module load, so `npm run build` and CI work without a key. Missing variables or a Resend error return the error state and log a `[contacto]` line on the server, never the key.
-- Environment variables are server-only (never `NEXT_PUBLIC_`), except `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, which the Supabase browser client needs and which are public by design (see "Supabase"). Copy `.env.template` to `.env.local` (ignored by git; `.env*` is ignored except `.env.template`) and fill in `RESEND_API_KEY`, `CONTACTO_DESTINO` and the Supabase keys. Without a verified domain in Resend, `CONTACTO_DESTINO` must be the email of the Resend account; otherwise Resend refuses the send.
+- **`game-planner`** — sugiere el próximo juego a implementar evaluando diversidad, factibilidad y reconocimiento clásico. Úsalo con "qué juego sigue". Detalle: `.claude/agents/game-planner.md`.
+- **`game-jam`** — dado un tema, genera ≥2 specs completos en `specs/game-jam/<game-id>/`. Úsalo con "game jam: \<tema\>". Detalle: `.claude/agents/game-jam.md`.
+- **`skin-designer`** — aplica los 3 skins canónicos (classic, retro, neon) a un juego. Úsalo con "aplica skins a \<juego\>". Detalle: `.claude/agents/skin-designer.md`.
+- **`mobile-porter`** — añade controles táctiles (spec 10) a un juego sin tocar el componente canvas. Úsalo con "porta \<juego\> a mobile". Detalle: `.claude/agents/mobile-porter.md`.
+- **`game-performance-booster`** — audita y corrige los 7 patrones de performance (spec 12) en un juego. Úsalo con "optimiza \<juego\>". Detalle: `.claude/agents/game-performance-booster.md`.
+- **`security-auditor`** — audita seguridad de DB Supabase (RLS, políticas, advisors) y app Next.js (headers, proxy.ts, secretos, deps). Solo lectura. Bitácora en `references/security/audit-log.md`. Úsalo con "audita seguridad". Detalle: `.claude/agents/security-auditor.md`.
 
-## Supabase
+## Architecture
 
-- SPEC 05 connects the app to the Supabase project `iilmuqsaolssttpfiugv`. There are no tables and no Auth screens yet: `/acceso` is still visual only. Auth, tables and data arrive in their own specs.
-- `lib/supabase/` holds the clients, all created inside their functions, never at module load, so build and CI work without variables:
-  - `entorno.ts`: `leerEntornoSupabase()` reads the two `NEXT_PUBLIC_` variables by their literal names (so Next inlines them in the browser) and throws an error naming the missing variable, never its value.
-  - `servidor.ts`: `crearClienteServidor()`, async, for Server Components, Server Actions and Route Handlers. It imports `server-only` and binds to `await cookies()`; its `setAll` is wrapped in `try/catch` because Server Components cannot write cookies.
-  - `navegador.ts`: `crearClienteNavegador()` for client components.
-  - `proxy.ts`: `actualizarSesion(request)`, used by the root `proxy.ts` (Next 16's name for `middleware`; there is no `middleware.ts`). It refreshes the session cookies with `supabase.auth.getClaims()` on every request except static files and images. It never redirects or protects routes. If the variables are missing or Supabase fails, the request goes through untouched and the server logs a `[supabase]` line without secrets.
-- A page that calls `crearClienteServidor()` reads `cookies()` and becomes dynamic under Cache Components: check the Cache Components docs before using it in a page.
-- `npm run supabase:check` (`scripts/comprobar-supabase.mjs`, loads `.env.local` if it exists) calls `GET /auth/v1/settings` with the publishable key: it prints `[supabase] OK` and exits 0, or `[supabase] ERROR` with the missing variable or the HTTP code and exits 1. It is not part of CI, which has no keys.
-- Variables (in `.env.template`):
-  - `NEXT_PUBLIC_SUPABASE_URL`: the project URL. Public.
-  - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: `sb_publishable_…`. Public by design; Row Level Security limits what it can do.
-  - `SUPABASE_SECRET_KEY`: `sb_secret_…`. Bypasses Row Level Security, so it is server-only, never `NEXT_PUBLIC_`, and no code uses it yet.
-- Every future table must enable Row Level Security with explicit policies: with the publishable key in the browser, a table without RLS is open to anyone.
+App Router exclusively — no `pages/` directory.
 
-## Stack and configuration
+### Routes (`app/`)
 
-- Next.js 16.4 (App Router, `app/`), React 19.3, TypeScript strict. Path alias `@/*` maps to the repo root.
-- Read the version-matched docs in `node_modules/next/dist/docs/` (`01-app`, `02-pages`, `03-architecture`) before using any Next.js API; do not rely on memory.
-- `next.config.ts` turns on `cacheComponents`, `partialPrefetching` and `experimental.agentFeedback`. With Cache Components, data fetching and caching follow the `"use cache"` / Suspense model, so check the docs before adding dynamic data or route config.
-- Tailwind CSS v4 is wired through the `@tailwindcss/turbopack` loader in `next.config.ts` (there is no PostCSS config). It is installed but not imported: `app/globals.css` has no `@import "tailwindcss"`, because its preflight could override the ported styles. Theme tokens are the plain CSS variables on `:root` in `app/globals.css`.
-- Route props use the generated global types (e.g. `LayoutProps<"/">`, `PageProps<"/…">`) rather than hand-written prop types.
+- `layout.tsx` — root layout (Geist fonts, global CSS, `UserContext` provider, `Nav`)
+- `page.tsx` — home / landing (reads `games` from Supabase)
+- `about/` — about + contact form
+- `api/contact/` — Resend-backed contact endpoint
+- `auth/` — Supabase auth page, plus `auth/callback/` (route handler) and `auth/reset-password/`
+- `games/` — games index (`GamesGrid.tsx`, reads `games` from Supabase) + per-game play routes: `arkanoid`, `asteroids`, `frogger`, `snake`, `tetris` (see `references/implemented-games.md` to check which games exist and how to add new ones)
+- `games/[id]/` — game detail and top-10 leaderboard; `games/[id]/play/` is a demo player for games without their own route
+- `hall-of-fame/` — leaderboards per game
+- `pokemon-counter/` — standalone demo page, not part of the arcade
+- `context/UserContext.tsx` — client-side auth user context (`user`, `username`)
+- `data/` — legacy static catalogue (`games.ts`, `scores.ts`); nothing imports it since spec 06, the catalogue lives in Supabase
+- `RevealObserver.tsx` — scroll-reveal animations
+
+`next.config.ts` also holds security headers and 308 redirects from the old Spanish placeholder URLs (`/juegos/<id>`, `/juegos/<id>/jugar`) to `/games`.
+
+`proxy.ts` redirects signed-in users away from `/auth` (detects any `sb-<ref>-auth-token` cookie).
+
+### Shared code
+
+- `components/Nav.tsx` — top navigation
+- `components/MobileGamepad.tsx` + `MobileGamepad.module.css` — gamepad táctil reutilizable
+- `components/games/` — canvas game implementations (`ArkanoidGame`, `AsteroidsGame`, `FroggerGame`, `SnakeGame`, `TetrisGame`)
+- `lib/supabase/` — `client.ts` (browser), `server.ts` (RSC/route handlers), `types.ts` (DB types: `GameRow`, `ScoreRow`)
+- `lib/useStoredValue.ts` — `localStorage`-backed state via `useSyncExternalStore` (hydration-safe). Use it for per-player preferences such as the skin (`<game>-skin`) and player name (`av_player_name`).
+- `public/` — sprite sheets (`spritesheet-breakout.png`, `fruits.png`) and audio (`ball-bounce.mp3`, `break-sound.mp3`)
+
+### Database (Supabase)
+
+- `games` — `id` (text PK, the URL slug), `title`, `short`, `long`, `cat` (`ARCADE` | `PUZZLE` | `SHOOTER`), `cover` (CSS class), `color` (`cyan` | `magenta` | `yellow` | `green`), `created_at` (catalogue order).
+- `scores` — `id`, `game_id` (FK → `games.id`), `player_name`, `score`, `user_id`, `created_at`.
+- RLS (spec 14): public read on both; insert into `scores` only by signed-in users for their own `user_id`. Clients cannot change `games`.
+- SQL lives in `supabase/migrations/`. `20261202_reset_games_scores.sql` recreates both tables, seeds the 5 games and applies RLS (destructive). A new game needs its own `INSERT INTO games` there too.
+
+### Specs
+
+`specs/` holds the spec-driven design history (01–15), plus `specs/game-jam/` for thematic jams. `references/` holds design templates, started-game prototypes, the implemented-games list, skin progress and security notes.
+
+## Conventions
+
+- Server Components by default; add `"use client"` only when needed (game canvases, auth context, interactive forms).
+- New routes: folder under `app/` with `page.tsx`.
+- Shared UI in `components/`; game logic colocated in `components/games/<Game>.tsx`.
+- Supabase: import from `lib/supabase/server` in RSC / route handlers, `lib/supabase/client` in client components.
+- New games follow the existing pattern: spec in `specs/`, canvas component in `components/games/`, route under `app/games/<name>/play/`, row in `games` (migration), score writes through `lib/supabase`, entry in `references/implemented-games.md`.
+- Play pages: HUD values update through refs (no re-render per frame); state that the modal shows (final score) goes in React state, set in the game-over callback.

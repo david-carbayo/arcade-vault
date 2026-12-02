@@ -1,52 +1,30 @@
 import type { Metadata } from "next";
-import { Courier_Prime, JetBrains_Mono, Press_Start_2P } from "next/font/google";
-import BarraNavegacion from "@/componentes/BarraNavegacion";
-import PieDePagina from "@/componentes/PieDePagina";
 import "./globals.css";
-
-const pressStart = Press_Start_2P({
-  weight: "400",
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-press-start",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  weight: ["400", "500", "700"],
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-jetbrains-mono",
-});
-
-const courierPrime = Courier_Prime({
-  weight: ["400", "700"],
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-courier-prime",
-});
+import { UserProvider } from "./context/UserContext";
+import Nav from "@/components/Nav";
 
 export const metadata: Metadata = {
-  title: {
-    default: "Arcade Vault · Portal Retro",
-    template: "%s · Arcade Vault",
-  },
-  description: "Juega online y compite por la mayor cantidad de puntos.",
+  title: "Arcade Vault",
+  description: "Online gaming platform — play and compete for points",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
-    <html
-      lang="es"
-      className={`${pressStart.variable} ${jetbrainsMono.variable} ${courierPrime.variable}`}
-    >
-      <body>
-        <div className="av-bg" />
-        <div className="av-noise" />
-        <div id="root">
-          <BarraNavegacion />
-          <main className="av-main">{children}</main>
-          <PieDePagina />
-        </div>
+    <html lang="en" className="h-full">
+      <body className="min-h-full flex flex-col">
+        <UserProvider>
+          <div className="av-bg" />
+          <div className="av-noise" />
+          <Nav />
+          <main className="av-main" style={{ position: 'relative', zIndex: 2 }}>{children}</main>
+          <footer style={{ borderTop: '1px solid var(--line)', padding: '20px 32px', textAlign: 'center', color: 'var(--ink-faint)', fontFamily: 'var(--mono)', fontSize: 11, letterSpacing: '0.16em' }}>
+            © 2026 ARCADE VAULT · HECHO CON PIXELES Y NEÓN · v2.6.0
+          </footer>
+        </UserProvider>
       </body>
     </html>
   );
