@@ -1,6 +1,6 @@
 # SPEC 06 — Juego Asteroids jugable en Next.js
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01, SPEC 02, SPEC 03
 > **Fecha:** 2026-12-01
 > **Objetivo:** Integrar el Asteroids de `references/started-games/02-asteroids/` como juego nuevo `asteroids`, jugable en su canvas dentro de la pantalla CRT de `/juegos/asteroids/jugar` y comunicado con el HUD de React mediante callbacks.
@@ -186,38 +186,38 @@ Convenciones: origen de coordenadas arriba a la izquierda, velocidades en píxel
 
 ## Criterios de aceptación
 
-- [ ] `npm run lint`, `npx next typegen && npx tsc --noEmit` y `npm run build` terminan sin errores.
-- [ ] El check `ci` del pull request pasa.
-- [ ] `/juegos` muestra la tarjeta ASTEROIDS, categoría SHOOTER, con la portada `cover-asteroids`, y la tarjeta enlaza a `/juegos/asteroids`.
-- [ ] La tarjeta, la ficha y la página de juego de ROCAS son iguales que al final de la SPEC 05.
-- [ ] `/juegos/asteroids` muestra el título ASTEROIDS, la portada `cover-asteroids`, su descripción y la línea de controles, y la pestaña del navegador dice ASTEROIDS.
-- [ ] `/juegos/asteroids/jugar` responde 200 y la pestaña dice «Jugando ASTEROIDS».
-- [ ] `/juegos/bloque-buster/jugar` sigue mostrando la maqueta de BLOQUE BUSTER.
-- [ ] El juego se dibuja dentro de `.crt-screen` de la pantalla CRT.
-- [ ] Al entrar en `/juegos/asteroids/jugar`, el canvas muestra «PULSA ESPACIO PARA EMPEZAR» y no se mueve nada hasta pulsar `Espacio`.
-- [ ] `←` y `→` rotan la nave, `↑` la propulsa y `Espacio` dispara.
-- [ ] Mientras la página de juego está abierta, las flechas y `Espacio` no hacen scroll.
-- [ ] La nave y las balas que salen por un borde aparecen por el opuesto.
-- [ ] Destruir un asteroide grande suma 20 puntos, uno mediano 50 y uno pequeño 100, y tanto el HUD del canvas como el de la página muestran la nueva puntuación.
-- [ ] Un asteroide grande se parte en dos medianos y uno mediano en dos pequeños; los pequeños desaparecen.
-- [ ] La partida empieza con 3 vidas en los dos HUD; chocar con un asteroide quita una en ambos y la nave reaparece parpadeando.
-- [ ] Al vaciar la pantalla de asteroides, el nivel sube a 2 en los dos HUD (`02` en el de la página) y aparecen 5 asteroides grandes.
-- [ ] Recoger el power-up hace que la nave dispare tres balas y el HUD del canvas muestra su contador; a los 5 s vuelve a una bala.
-- [ ] Al perder la última vida, el canvas muestra «GAME OVER» con la puntuación final, `alTerminarPartida` se llama una sola vez y PAUSA y FIN se deshabilitan.
-- [ ] En GAME OVER, `Espacio` empieza una partida nueva con 0 puntos, 3 vidas y nivel 1 en los dos HUD.
-- [ ] PAUSA congela la partida, el canvas muestra «PAUSA» y el botón cambia a REANUDAR; pulsarlo de nuevo la reanuda.
-- [ ] `P` y `Esc` pausan y reanudan igual que el botón.
-- [ ] Después de pulsar PAUSA con el ratón, `Espacio` dispara y no vuelve a pulsar el botón.
-- [ ] FIN durante una partida muestra «GAME OVER» con la puntuación del momento y llama a `alTerminarPartida`.
-- [ ] PAUSA y FIN están deshabilitados en la pantalla de inicio y en GAME OVER.
-- [ ] Cambiar de pestaña durante una partida la deja en pausa al volver.
-- [ ] El motor no escucha `P`, `Esc` ni `visibilitychange`: la pausa solo llega por `pausar()` y `reanudar()`.
-- [ ] Tras pulsar SALIR y volver a la galería, la consola no muestra errores y las flechas y `Espacio` vuelven a hacer scroll.
-- [ ] Ningún módulo de `juegos/asteroids/` usa `window` o `document`, ni registra listeners, al cargarse.
-- [ ] A 375 px, `/juegos/asteroids/jugar` no tiene scroll horizontal (`document.documentElement.scrollWidth` es 375) y el canvas ocupa el ancho de `.crt-screen`.
-- [ ] Con emulación de móvil se ve el aviso «ASTEROIDS SE JUEGA CON TECLADO»; en escritorio no.
-- [ ] Nada se guarda: `localStorage` y las cookies no cambian al jugar.
-- [ ] `CLAUDE.md` describe ASTEROIDS, la carpeta `juegos/<slug>/` y el patrón motor + componente + callbacks.
+- [ ] `npm run lint`, `npx next typegen && npx tsc --noEmit` y `npm run build` terminan sin errores. *(Pendiente: build sin ejecutar en local (el sandbox bloquea Google Fonts); lo comprueba el `ci` del PR #8.)*
+- [ ] El check `ci` del pull request pasa. *(Pendiente: depende del `ci` del PR #8.)*
+- [x] `/juegos` muestra la tarjeta ASTEROIDS, categoría SHOOTER, con la portada `cover-asteroids`, y la tarjeta enlaza a `/juegos/asteroids`.
+- [x] La tarjeta, la ficha y la página de juego de ROCAS son iguales que al final de la SPEC 05.
+- [x] `/juegos/asteroids` muestra el título ASTEROIDS, la portada `cover-asteroids`, su descripción y la línea de controles, y la pestaña del navegador dice ASTEROIDS.
+- [x] `/juegos/asteroids/jugar` responde 200 y la pestaña dice «Jugando ASTEROIDS».
+- [x] `/juegos/bloque-buster/jugar` sigue mostrando la maqueta de BLOQUE BUSTER.
+- [x] El juego se dibuja dentro de `.crt-screen` de la pantalla CRT.
+- [x] Al entrar en `/juegos/asteroids/jugar`, el canvas muestra «PULSA ESPACIO PARA EMPEZAR» y no se mueve nada hasta pulsar `Espacio`.
+- [x] `←` y `→` rotan la nave, `↑` la propulsa y `Espacio` dispara.
+- [x] Mientras la página de juego está abierta, las flechas y `Espacio` no hacen scroll.
+- [x] La nave y las balas que salen por un borde aparecen por el opuesto.
+- [x] Destruir un asteroide grande suma 20 puntos, uno mediano 50 y uno pequeño 100, y tanto el HUD del canvas como el de la página muestran la nueva puntuación.
+- [x] Un asteroide grande se parte en dos medianos y uno mediano en dos pequeños; los pequeños desaparecen.
+- [x] La partida empieza con 3 vidas en los dos HUD; chocar con un asteroide quita una en ambos y la nave reaparece parpadeando.
+- [x] Al vaciar la pantalla de asteroides, el nivel sube a 2 en los dos HUD (`02` en el de la página) y aparecen 5 asteroides grandes.
+- [ ] Recoger el power-up hace que la nave dispare tres balas y el HUD del canvas muestra su contador; a los 5 s vuelve a una bala. *(Pendiente: el power-up aparece, pero no se probó recogerlo.)*
+- [ ] Al perder la última vida, el canvas muestra «GAME OVER» con la puntuación final, `alTerminarPartida` se llama una sola vez y PAUSA y FIN se deshabilitan. *(Pendiente: GAME OVER y botones comprobados; la llamada única está garantizada en el código, sin observarla.)*
+- [x] En GAME OVER, `Espacio` empieza una partida nueva con 0 puntos, 3 vidas y nivel 1 en los dos HUD.
+- [x] PAUSA congela la partida, el canvas muestra «PAUSA» y el botón cambia a REANUDAR; pulsarlo de nuevo la reanuda.
+- [x] `P` y `Esc` pausan y reanudan igual que el botón.
+- [x] Después de pulsar PAUSA con el ratón, `Espacio` dispara y no vuelve a pulsar el botón.
+- [x] FIN durante una partida muestra «GAME OVER» con la puntuación del momento y llama a `alTerminarPartida`.
+- [x] PAUSA y FIN están deshabilitados en la pantalla de inicio y en GAME OVER.
+- [x] Cambiar de pestaña durante una partida la deja en pausa al volver.
+- [x] El motor no escucha `P`, `Esc` ni `visibilitychange`: la pausa solo llega por `pausar()` y `reanudar()`.
+- [x] Tras pulsar SALIR y volver a la galería, la consola no muestra errores y las flechas y `Espacio` vuelven a hacer scroll.
+- [x] Ningún módulo de `juegos/asteroids/` usa `window` o `document`, ni registra listeners, al cargarse.
+- [ ] A 375 px, `/juegos/asteroids/jugar` no tiene scroll horizontal (`document.documentElement.scrollWidth` es 375) y el canvas ocupa el ancho de `.crt-screen`. *(Pendiente: `scrollWidth` es 402 por el botón ☰ de la barra de navegación, en todas las páginas desde antes de esta spec; el canvas sí ocupa `.crt-screen`. Va a su propia spec.)*
+- [x] Con emulación de móvil se ve el aviso «ASTEROIDS SE JUEGA CON TECLADO»; en escritorio no.
+- [x] Nada se guarda: `localStorage` y las cookies no cambian al jugar.
+- [x] `CLAUDE.md` describe ASTEROIDS, la carpeta `juegos/<slug>/` y el patrón motor + componente + callbacks.
 
 ## Decisiones
 
